@@ -1,0 +1,88 @@
+.site-header {
+    position: sticky;
+    top: 0;
+    background: var(--brand-bg);
+    z-index: 40;
+}
+
+/* Mobile toggle */
+.nav-toggle {
+    --bar-w: 26px;
+    --bar-h: 2px;
+    --bar-gap: 6px;                     /* must match your .nav-toggle gap */
+    --bar-move: var(--bar-h);
+
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--bar-gap);
+    width: 40px;
+    height: 40px;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+}
+
+.nav-toggle .bar {
+    display: block;
+    width: var(--bar-w);
+    height: var(--bar-h);
+    background: #fff;
+    border-radius: 1px;
+    transition:
+        transform 300ms ease,
+        opacity 200ms ease;
+    transform-origin: center;
+}
+
+/* --- Open state (hamburger → X) --- */
+.nav-toggle[aria-expanded="true"] {
+    gap: 0;                              
+}
+
+.nav-toggle[aria-expanded="true"] .bar:nth-child(1) {
+    transform: translateY(var(--bar-move)) rotate(45deg) scale(1.25);
+}
+
+.nav-toggle[aria-expanded="true"] .bar:nth-child(2) {
+    opacity: 0;
+    transform: scaleX(0.4);    
+}
+
+.nav-toggle[aria-expanded="true"] .bar:nth-child(3) {
+    transform: translateY(calc(-1 * var(--bar-move))) rotate(-45deg) scale(1.25);
+}
+
+.nav-wrap {
+    position: relative; 
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--header-h); 
+    padding-left: 20px;
+    padding-right: 25px;
+}
+
+/* Default order = mobile:
+Brand (1) | Socials (2) | Toggle (3) | Nav (4, dropdown below) */
+.nav-wrap .brand   { order: 1; }
+.nav-wrap .socials { order: 2; margin-left: auto !important; }
+.nav-wrap .nav-toggle { order: 3; margin-left: 12px;}
+.nav-wrap .primaryNav     { order: 4; }
+
+/* Desktop */
+@media (min-width: 960px) {
+    .nav-wrap {padding-right: 30px;}
+    .nav-wrap .brand   { order: 1; }
+    .nav-wrap .primaryNav     { order: 2; margin-left: auto !important; }
+    .nav-wrap .socials { order: 3; margin-left: 12px !important; }
+
+    .nav-toggle { display: none; }
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+}

@@ -1,0 +1,39 @@
+/* Brand */
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+}
+
+.brand-text {
+    text-transform: uppercase;
+    font-size: 18px;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.05;
+}
+
+.brand-line {
+    display: block;
+    white-space: nowrap;
+}
+
+.brand-line--top {
+    font-weight: 900;
+    color: var(--brand-ylw);
+}
+
+.brand-line--bottom1 {         /* slightly larger for emphasis */
+    font-weight: 700;
+    color: var(--brand-org);
+}
+
+.brand-line--bottom2 {         /* slightly larger for emphasis */
+    font-weight: 700;
+    color: var(--brand-grn);
+}
+
+.brand-mark :where(img, svg) {
+    display: block;
+}

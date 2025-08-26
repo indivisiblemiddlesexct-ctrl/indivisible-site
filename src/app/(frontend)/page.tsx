@@ -1,59 +1,183 @@
-import { headers as getHeaders } from 'next/headers.js'
-import Image from 'next/image'
 import { getPayload } from 'payload'
-import React from 'react'
-import { fileURLToPath } from 'url'
-
 import config from '@/payload.config'
-import './styles.css'
+import Image from 'next/image'
+import { RichText } from '@payloadcms/richtext-lexical/react'
+
+type ISODateish = string | Date
+
+function toDate(d?: ISODateish): Date | undefined {
+  if (!d) return undefined
+  return d instanceof Date ? d : new Date(d)
+}
+
+function fmtTime(d: Date, tz?: string) {
+  return new Intl.DateTimeFormat(undefined, {
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone: tz,
+  }).format(d)
+}
 
 export default async function HomePage() {
-  const headers = await getHeaders()
-  const payloadConfig = await config
-  const payload = await getPayload({ config: payloadConfig })
-  const { user } = await payload.auth({ headers })
+  const payload = await getPayload({ config })
 
-  const fileURL = `vscode://file/${fileURLToPath(import.meta.url)}`
+  // Home (hero + banner)
+  const home = await payload.findGlobal({ slug: 'home-page', depth: 2 })
+  const hero: any = (home as any)?.hero ?? {}
+
+  const heroImg = typeof hero.image === 'object' ? hero.image?.url : undefined
+  const cta = hero?.cta
+  const bannerImg = typeof hero.bannerImage === 'object' ? hero.bannerImage?.url : undefined
+  const bannerLink = hero?.bannerLink
+
+  // Upcoming events (best-effort: assumes your collection is named "events"
+  // and fields look like start/end/image/slug/title OR name)
+  const nowISO = new Date().toISOString()
+  let events: any[] = []
+  try {
+    const res = await payload.find({
+      collection: 'events',
+      depth: 1,
+      limit: 3,
+      sort: 'start',
+      where: {
+        or: [
+          { start: { greater_than: nowISO } },
+          { end: { greater_than: nowISO } },
+        ],
+      },
+    } as any)
+    events = (res as any)?.docs ?? []
+  } catch {
+    events = []
+  }
 
   return (
     <div className="home">
-      <div className="content">
-        <picture>
-          <source srcSet="https://raw.githubusercontent.com/payloadcms/payload/main/packages/ui/src/assets/payload-favicon.svg" />
+      {/* HERO */}
+      <section className="hero">
+        {heroImg && (
           <Image
-            alt="Payload Logo"
-            height={65}
-            src="https://raw.githubusercontent.com/payloadcms/payload/main/packages/ui/src/assets/payload-favicon.svg"
-            width={65}
+            src={heroImg}
+            fill
+            alt={hero?.title ?? 'Hero image'}
+            className="hero__img"
+            priority
           />
-        </picture>
-        {!user && <h1>Welcome to your new project.</h1>}
-        {user && <h1>Welcome back, {user.email}</h1>}
-        <div className="links">
-          <a
-            className="admin"
-            href={payloadConfig.routes.admin}
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            Go to admin panel
-          </a>
-          <a
-            className="docs"
-            href="https://payloadcms.com/docs"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            Documentation
-          </a>
+        )}
+        <div className="hero__overlay"></div>
+        <div className="hero__content">
+          {hero?.title && <h1 className="hero__title">{hero.title}</h1>}
+          {hero?.subtitle && <p className="hero__subtitle">{hero.subtitle}</p>}
+          {cta?.label && cta?.href && (
+            <a className="btn btn--primary" href={cta.href}>{cta.label}</a>
+          )}
         </div>
-      </div>
-      <div className="footer">
-        <p>Update this page by editing</p>
-        <a className="codeLink" href={fileURL}>
-          <code>app/(frontend)/page.tsx</code>
-        </a>
-      </div>
+      </section>
+
+      {/* BANNER (image left, content right) */}
+      <section className="banner">
+        {bannerImg && (
+          <div className="banner__image">
+            <Image
+              src={bannerImg}
+              alt={bannerLink?.label ?? 'Banner image'}
+              width={600}
+              height={400}
+            />
+          </div>
+        )}
+        <div className="banner__content">
+          {hero?.bannerContent && (
+            <div className="prose">
+              <RichText data={hero.bannerContent} />
+            </div>
+          )}
+          {bannerLink?.label && bannerLink?.href && (
+            <a className="btn btn--primary" href={bannerLink.href}>
+              {bannerLink.label}
+            </a>
+          )}
+        </div>
+      </section>
+
+      {/* HOME EVENTS STRIP */}
+      {events?.length > 0 && (
+        <section className="home-events">
+          <div className="home-events__inner">
+            <h2 className="home-events__title">Upcoming Events</h2>
+
+            <div className="home-events__grid">
+              {events.map((ev, i) => {
+                const start = toDate(ev.start || ev.startDate)
+                const end = toDate(ev.end || ev.endDate)
+                const tz = ev.timeZone || undefined
+                if (!start || isNaN(start.getTime())) return null
+
+                const month = start.toLocaleString(undefined, { month: 'short', timeZone: tz })
+                const day = start.getDate()
+                const startTime = fmtTime(start, tz)
+                const endTime = end && !isNaN(end.getTime()) ? fmtTime(end, tz) : undefined
+
+                // Try common shapes: image.url or imageUrl
+                const img =
+                  (typeof ev.image === 'object' ? ev.image?.url : undefined) ||
+                  ev.imageUrl ||
+                  undefined
+
+                // Link preference: explicit url -> slug -> fallback /events
+                const href =
+                  ev.eventUrl ||
+                  (ev.slug ? `/events/${ev.slug}` : '/events')
+
+                return (
+                  <a key={i} href={href} className="home-events__card">
+                    <div className="home-events__media">
+                      {img ? (
+                        <Image
+                          src={img}
+                          alt={ev.title || ev.name || 'Event'}
+                          fill
+                          sizes="(max-width: 840px) 100vw, 33vw"
+                        />
+                      ) : (
+                        <div className="home-events__media--placeholder" />
+                      )}
+
+                      {/* Date badge (matches your Event component look) */}
+                      <time
+                        className="home-card__badge"
+                        dateTime={start.toISOString()}
+                        aria-label={`${month} ${day}`}
+                      >
+                        <span className="home-card__badge-month">{month}</span>
+                        <span className="home-card__badge-day">{day}</span>
+                      </time>
+                    </div>
+
+                    <div className="home-events__meta">
+                      <h3 className="home-events__name">{ev.title || ev.name}</h3>
+                      <div className="home-events__time">
+                        <time dateTime={start.toISOString()}>{startTime}</time>
+                        {endTime && (
+                          <>
+                            <span aria-hidden>&nbsp;–&nbsp;</span>
+                            <time dateTime={end?.toISOString()}>{endTime}</time>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </a>
+                )
+              })}
+            </div>
+
+            <div className="home-events__cta">
+              <a className="btn btn--primary" href="/events">More Events</a>
+            </div>
+          </div>
+        </section>
+      )}
     </div>
   )
 }

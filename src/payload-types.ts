@@ -69,6 +69,9 @@ export interface Config {
   collections: {
     users: User;
     media: Media;
+    applications: Application;
+    events: Event;
+    gallery: Gallery;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
@@ -77,6 +80,9 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    applications: ApplicationsSelect<false> | ApplicationsSelect<true>;
+    events: EventsSelect<false> | EventsSelect<true>;
+    gallery: GallerySelect<false> | GallerySelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -84,8 +90,24 @@ export interface Config {
   db: {
     defaultIDType: string;
   };
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    'site-settings': SiteSetting;
+    'home-page': HomePage;
+    'about-page': AboutPage;
+    'join-page': JoinPage;
+    joinForm: JoinForm;
+    'resources-page': ResourcesPage;
+    'events-page': EventsPage;
+  };
+  globalsSelect: {
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    'home-page': HomePageSelect<false> | HomePageSelect<true>;
+    'about-page': AboutPageSelect<false> | AboutPageSelect<true>;
+    'join-page': JoinPageSelect<false> | JoinPageSelect<true>;
+    joinForm: JoinFormSelect<false> | JoinFormSelect<true>;
+    'resources-page': ResourcesPageSelect<false> | ResourcesPageSelect<true>;
+    'events-page': EventsPageSelect<false> | EventsPageSelect<true>;
+  };
   locale: null;
   user: User & {
     collection: 'users';
@@ -119,6 +141,7 @@ export interface UserAuthOperations {
  */
 export interface User {
   id: string;
+  role: 'developer' | 'admin';
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -158,6 +181,79 @@ export interface Media {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "applications".
+ */
+export interface Application {
+  id: string;
+  status?: ('pending' | 'accepted' | 'rejected') | null;
+  /**
+   * Marked true after exporting to Sheets
+   */
+  exported?: boolean | null;
+  name?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  address?: string | null;
+  formVersion: number;
+  answers:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events".
+ */
+export interface Event {
+  id: string;
+  name: string;
+  /**
+   * Auto-generated from date + title on save
+   */
+  slug: string;
+  description?: string | null;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: string;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  start: string;
+  end: string;
+  location?: string | null;
+  image?: (string | null) | Media;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "gallery".
+ */
+export interface Gallery {
+  id: string;
+  image: string | Media;
+  description: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
@@ -170,6 +266,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: string | Media;
+      } | null)
+    | ({
+        relationTo: 'applications';
+        value: string | Application;
+      } | null)
+    | ({
+        relationTo: 'events';
+        value: string | Event;
+      } | null)
+    | ({
+        relationTo: 'gallery';
+        value: string | Gallery;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -218,6 +326,7 @@ export interface PayloadMigration {
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  role?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -255,6 +364,48 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "applications_select".
+ */
+export interface ApplicationsSelect<T extends boolean = true> {
+  status?: T;
+  exported?: T;
+  name?: T;
+  email?: T;
+  phone?: T;
+  address?: T;
+  formVersion?: T;
+  answers?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events_select".
+ */
+export interface EventsSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  description?: T;
+  body?: T;
+  start?: T;
+  end?: T;
+  location?: T;
+  image?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "gallery_select".
+ */
+export interface GallerySelect<T extends boolean = true> {
+  image?: T;
+  description?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents_select".
  */
 export interface PayloadLockedDocumentsSelect<T extends boolean = true> {
@@ -284,6 +435,452 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSetting {
+  id: string;
+  pageTitle: string;
+  indivisibleLogo?: (string | null) | Media;
+  email: string;
+  facebookLink: string;
+  instagramLink?: string | null;
+  footerBlurbTitle?: string | null;
+  footerBlurb?: string | null;
+  copyright: string;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home-page".
+ */
+export interface HomePage {
+  id: string;
+  hero: {
+    title: string;
+    subtitle?: string | null;
+    image?: (string | null) | Media;
+    cta?: {
+      label?: string | null;
+      /**
+       * e.g. /join or https://…
+       */
+      href?: string | null;
+    };
+    bannerContent?: {
+      root: {
+        type: string;
+        children: {
+          type: string;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    bannerImage?: (string | null) | Media;
+    bannerLink?: {
+      label?: string | null;
+      /**
+       * e.g. /join or https://…
+       */
+      href?: string | null;
+    };
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "about-page".
+ */
+export interface AboutPage {
+  id: string;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: string;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "join-page".
+ */
+export interface JoinPage {
+  id: string;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: string;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Keep it simple: toggle the basic fields you want (Name, Phone, Address) and add extra questions below. “Question key” is generated automatically and stays stable so past applications never break.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "joinForm".
+ */
+export interface JoinForm {
+  id: string;
+  schemaVersion?: number | null;
+  /**
+   * Turn on the fields you want. Change the labels to your liking.
+   */
+  basics?: {
+    name?: {
+      enabled?: boolean | null;
+      label?: string | null;
+      required?: boolean | null;
+    };
+    email?: {
+      enabled?: boolean | null;
+      label?: string | null;
+      required?: boolean | null;
+    };
+    phone?: {
+      enabled?: boolean | null;
+      label?: string | null;
+      required?: boolean | null;
+    };
+    address?: {
+      enabled?: boolean | null;
+      label?: string | null;
+      required?: boolean | null;
+    };
+  };
+  questions?:
+    | (
+        | {
+            enabled?: boolean | null;
+            question: string;
+            key?: string | null;
+            placeholder?: string | null;
+            required?: boolean | null;
+            exportToSheets?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'shortText';
+          }
+        | {
+            enabled?: boolean | null;
+            question: string;
+            key?: string | null;
+            required?: boolean | null;
+            exportToSheets?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'longText';
+          }
+        | {
+            enabled?: boolean | null;
+            question: string;
+            key?: string | null;
+            required?: boolean | null;
+            allowMultiple?: boolean | null;
+            /**
+             * Add choices. Once applications exist, you can add new options but not remove existing ones.
+             */
+            options: {
+              label: string;
+              /**
+               * Permanent value saved with submissions
+               */
+              value: string;
+              id?: string | null;
+            }[];
+            exportToSheets?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'multipleChoice';
+          }
+        | {
+            enabled?: boolean | null;
+            question: string;
+            key?: string | null;
+            required?: boolean | null;
+            yesLabel?: string | null;
+            noLabel?: string | null;
+            exportToSheets?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'yesNo';
+          }
+      )[]
+    | null;
+  /**
+   * Tip: change the Question text freely. The hidden “key” stays the same so old applications keep working.
+   */
+  notes?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "resources-page".
+ */
+export interface ResourcesPage {
+  id: string;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: string;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events-page".
+ */
+export interface EventsPage {
+  id: string;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: string;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  pageTitle?: T;
+  indivisibleLogo?: T;
+  email?: T;
+  facebookLink?: T;
+  instagramLink?: T;
+  footerBlurbTitle?: T;
+  footerBlurb?: T;
+  copyright?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home-page_select".
+ */
+export interface HomePageSelect<T extends boolean = true> {
+  hero?:
+    | T
+    | {
+        title?: T;
+        subtitle?: T;
+        image?: T;
+        cta?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+        bannerContent?: T;
+        bannerImage?: T;
+        bannerLink?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "about-page_select".
+ */
+export interface AboutPageSelect<T extends boolean = true> {
+  body?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "join-page_select".
+ */
+export interface JoinPageSelect<T extends boolean = true> {
+  body?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "joinForm_select".
+ */
+export interface JoinFormSelect<T extends boolean = true> {
+  schemaVersion?: T;
+  basics?:
+    | T
+    | {
+        name?:
+          | T
+          | {
+              enabled?: T;
+              label?: T;
+              required?: T;
+            };
+        email?:
+          | T
+          | {
+              enabled?: T;
+              label?: T;
+              required?: T;
+            };
+        phone?:
+          | T
+          | {
+              enabled?: T;
+              label?: T;
+              required?: T;
+            };
+        address?:
+          | T
+          | {
+              enabled?: T;
+              label?: T;
+              required?: T;
+            };
+      };
+  questions?:
+    | T
+    | {
+        shortText?:
+          | T
+          | {
+              enabled?: T;
+              question?: T;
+              key?: T;
+              placeholder?: T;
+              required?: T;
+              exportToSheets?: T;
+              id?: T;
+              blockName?: T;
+            };
+        longText?:
+          | T
+          | {
+              enabled?: T;
+              question?: T;
+              key?: T;
+              required?: T;
+              exportToSheets?: T;
+              id?: T;
+              blockName?: T;
+            };
+        multipleChoice?:
+          | T
+          | {
+              enabled?: T;
+              question?: T;
+              key?: T;
+              required?: T;
+              allowMultiple?: T;
+              options?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    id?: T;
+                  };
+              exportToSheets?: T;
+              id?: T;
+              blockName?: T;
+            };
+        yesNo?:
+          | T
+          | {
+              enabled?: T;
+              question?: T;
+              key?: T;
+              required?: T;
+              yesLabel?: T;
+              noLabel?: T;
+              exportToSheets?: T;
+              id?: T;
+              blockName?: T;
+            };
+      };
+  notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "resources-page_select".
+ */
+export interface ResourcesPageSelect<T extends boolean = true> {
+  body?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events-page_select".
+ */
+export interface EventsPageSelect<T extends boolean = true> {
+  body?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

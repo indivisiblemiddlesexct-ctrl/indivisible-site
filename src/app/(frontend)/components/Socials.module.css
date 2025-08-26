@@ -1,0 +1,30 @@
+.socials {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    @media (min-width: 450px) {
+        gap: 8px;
+        flex-direction: row;
+    }
+}
+
+.socials__link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    color: #fff;
+    @media (min-width: 450px) {
+        width: 32px;
+        height: 32px;
+        border-radius: 9999px;
+        border: 1px solid rgba(255,255,255,0.5);
+        text-decoration: none;
+    }
+}
+.socials__link:hover {
+    border-color: #fff;
+    background: rgba(255,255,255,0.08);
+}
