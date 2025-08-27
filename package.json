@@ -21,7 +21,6 @@
     "@payloadcms/db-mongodb": "3.50.0",
     "@payloadcms/next": "3.50.0",
     "@payloadcms/payload-cloud": "3.50.0",
-    "@payloadcms/plugin-form-builder": "^3.52.0",
     "@payloadcms/richtext-lexical": "3.50.0",
     "@payloadcms/ui": "3.50.0",
     "country-region-data": "^3.1.0",
@@ -32,7 +31,8 @@
     "i18n-iso-countries": "^7.14.0",
     "next": "15.4.4",
     "payload": "3.50.0",
-    "react": "19.1.0",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
     "sharp": "0.34.2"
   },
   "devDependencies": {

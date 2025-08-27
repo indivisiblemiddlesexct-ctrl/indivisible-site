@@ -19,14 +19,15 @@ function fmtTime(d: Date, tz?: string) {
   }).format(d)
 }
 
-export default async function EventDetailPage({ params }: { params: { slug: string } }) {
+export default async function EventDetailPage({ params }: { params: Promise<{ slug: string }>}) {
+  const { slug } = await params;
   const payload = await getPayload({ config })
 
   const res = await payload.find({
     collection: 'events',
     depth: 2,
     limit: 1,
-    where: { slug: { equals: params.slug } },
+    where: { slug: { equals: slug } },
   } as any)
 
   const event = (res as any)?.docs?.[0]

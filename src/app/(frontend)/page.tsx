@@ -2,6 +2,7 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import Image from 'next/image'
 import { RichText } from '@payloadcms/richtext-lexical/react'
+import Link from 'next/link'
 
 type ISODateish = string | Date
 
@@ -173,7 +174,7 @@ export default async function HomePage() {
             </div>
 
             <div className="home-events__cta">
-              <a className="btn btn--primary" href="/events">More Events</a>
+              <Link className="btn btn--primary" href="/events">More Events</Link>
             </div>
           </div>
         </section>
