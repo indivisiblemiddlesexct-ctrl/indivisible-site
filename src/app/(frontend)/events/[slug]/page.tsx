@@ -11,11 +11,10 @@ function toDate(d?: ISODateish): Date | undefined {
   return d instanceof Date ? d : new Date(d)
 }
 
-function fmtTime(d: Date, tz?: string) {
+function fmtTime(d: Date ) {
   return new Intl.DateTimeFormat(undefined, {
     hour: 'numeric',
     minute: '2-digit',
-    timeZone: tz,
   }).format(d)
 }
 
@@ -35,13 +34,12 @@ export default async function EventDetailPage({ params }: { params: Promise<{ sl
 
   const start = toDate(event.start)
   const end = toDate(event.end)
-  const tz: string | undefined = event.timeZone || undefined
 
-  const month = start ? start.toLocaleString(undefined, { month: 'short', timeZone: tz }) : ''
+  const month = start ? start.toLocaleString(undefined, { month: 'short' }) : ''
   const day = start ? start.getDate() : ('' as any)
 
-  const startTime = start ? fmtTime(start, tz) : ''
-  const endTime = end && !isNaN(end.getTime()) ? fmtTime(end, tz) : undefined
+  const startTime = start ? fmtTime(start) : ''
+  const endTime = end && !isNaN(end.getTime()) ? fmtTime(end) : undefined
 
   const img =
     (typeof event.image === 'object' ? event.image?.url : undefined) ||
