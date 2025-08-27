@@ -21,8 +21,6 @@ export default function Event({
   description,
   imageUrl,
   eventUrl,
-  showDate = true,
-  timeZone,
 }: {
   name: string;
   start: ISODateish;
@@ -32,7 +30,6 @@ export default function Event({
   imageUrl?: string;
   eventUrl?: string;
   showDate?: boolean;
-  timeZone?: string;
 }) {
   const startDate = toDate(start);
   const endDate = toDate(end);
@@ -41,7 +38,7 @@ export default function Event({
     throw new Error('Invalid start date/time passed to <Event />');
   }
 
-  const month = startDate.toLocaleString(undefined, { month: 'short', timeZone });
+  const month = startDate.toLocaleString(undefined, { month: 'short' });
   const day = startDate.getDate();
 
   const now = new Date();
@@ -51,7 +48,6 @@ export default function Event({
   const timeOpts: Intl.DateTimeFormatOptions = {
     hour: 'numeric',
     minute: '2-digit',
-    timeZone,
   };
 
   const formattedStartTime = formatDate(startDate, timeOpts);
@@ -92,7 +88,7 @@ export default function Event({
                 <time className={styles['event__end-time']} dateTime={(endDate as Date).toISOString()}>
                   {startDate.toDateString() === (endDate as Date).toDateString()
                     ? formattedEndTime
-                    : `${formatDate(endDate as Date, { month: 'short', day: 'numeric', timeZone })} ${formattedEndTime}`}
+                    : `${formatDate(endDate as Date, { month: 'short', day: 'numeric' })} ${formattedEndTime}`}
                 </time>
               </>
             )}
