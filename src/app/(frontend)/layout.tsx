@@ -6,6 +6,8 @@ import Footer from './components/Footer';
 import { getPayload } from 'payload';
 import config from '@/payload.config';
 
+export const dynamic = 'force-dynamic';
+
 export const metadata = {
   description: 'Local Indivisible group in Middlesex County, Connecticut. Join us in taking action to defend democracy and promote progressive values.',
   title: 'Indivisible - Middlesex Connecticut',
