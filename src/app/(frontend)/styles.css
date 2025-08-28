@@ -184,7 +184,6 @@ svg {
 .banner__image img {
   width: 100%;
   height: auto;
-  border-radius: 2px;
   box-shadow: 0 8px 20px rgba(0,0,0,0.1);
 }
 
@@ -276,7 +275,6 @@ svg {
   display: block;
   text-decoration: none;
   color: inherit;
-  border-radius: 14px;
   overflow: hidden;
   background: #fff;
   box-shadow: 0 6px 20px rgba(0,0,0,0.07);
