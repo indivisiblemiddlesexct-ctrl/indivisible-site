@@ -6,6 +6,8 @@ import { RichText } from '@payloadcms/richtext-lexical/react'
 
 type ISODateish = string | Date
 
+const EST_TZ = 'America/New_York' as const;
+
 function toDate(d?: ISODateish): Date | undefined {
   if (!d) return undefined
   return d instanceof Date ? d : new Date(d)
@@ -15,6 +17,7 @@ function fmtTime(d: Date ) {
   return new Intl.DateTimeFormat(undefined, {
     hour: 'numeric',
     minute: '2-digit',
+    timeZone: EST_TZ,
   }).format(d)
 }
 

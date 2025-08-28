@@ -7,10 +7,18 @@ export default async function EventsPage() {
     const payload = await getPayload({ config })
     const events_page = await payload.findGlobal({ slug: 'events-page', depth: 2 });
      
+    const nowISO = new Date().toISOString()
+    
     const events = await payload.find({
         collection: 'events',
-        sort: '-end',
+        sort: 'end',
         limit: 50,
+        where: {
+            or: [
+                { start: { greater_than: nowISO } },
+                { end: { greater_than: nowISO } },
+            ],
+        },
     }); 
     
     return ( 

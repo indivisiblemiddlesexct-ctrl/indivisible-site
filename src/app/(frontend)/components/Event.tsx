@@ -4,13 +4,15 @@ import Image from 'next/image'
 
 type ISODateish = string | Date;
 
+const EST_TZ = 'America/New_York' as const;
+
 function toDate(d?: ISODateish): Date | undefined {
   if (!d) return undefined;
   return d instanceof Date ? d : new Date(d);
 }
 
 function formatDate(d: Date, opts?: Intl.DateTimeFormatOptions) {
-  return new Intl.DateTimeFormat(undefined, opts).format(d);
+  return new Intl.DateTimeFormat(undefined, { timeZone: EST_TZ, ...opts }).format(d);
 }
 
 export default function Event({
@@ -38,8 +40,9 @@ export default function Event({
     throw new Error('Invalid start date/time passed to <Event />');
   }
 
-  const month = startDate.toLocaleString(undefined, { month: 'short' });
-  const day = startDate.getDate();
+  // ⬅️ month/day computed in EST (no getDate())
+  const month = formatDate(startDate, { month: 'short' });
+  const day = Number(formatDate(startDate, { day: 'numeric' }));
 
   const now = new Date();
   const endsWhen = endDate && !isNaN(endDate.getTime()) ? endDate : startDate;
@@ -48,11 +51,18 @@ export default function Event({
   const timeOpts: Intl.DateTimeFormatOptions = {
     hour: 'numeric',
     minute: '2-digit',
+    timeZone: EST_TZ, // ⬅️ force EST
   };
 
   const formattedStartTime = formatDate(startDate, timeOpts);
   const formattedEndTime =
     endDate && !isNaN(endDate.getTime()) ? formatDate(endDate, timeOpts) : undefined;
+
+  // Helper for same-calendar-day in EST (inline via format strings)
+  const sameDayEST =
+    endDate &&
+    formatDate(startDate, { year: 'numeric', month: 'numeric', day: 'numeric' }) ===
+      formatDate(endDate, { year: 'numeric', month: 'numeric', day: 'numeric' });
 
   return (
     <Link
@@ -86,7 +96,7 @@ export default function Event({
               <>
                 <span className={styles['event__time-sep']} aria-hidden="true">&nbsp;–&nbsp;</span>
                 <time className={styles['event__end-time']} dateTime={(endDate as Date).toISOString()}>
-                  {startDate.toDateString() === (endDate as Date).toDateString()
+                  {sameDayEST
                     ? formattedEndTime
                     : `${formatDate(endDate as Date, { month: 'short', day: 'numeric' })} ${formattedEndTime}`}
                 </time>

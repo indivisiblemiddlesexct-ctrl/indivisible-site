@@ -5,6 +5,7 @@ import { RichText } from '@payloadcms/richtext-lexical/react'
 import Link from 'next/link'
 
 type ISODateish = string | Date
+const EST_TZ = 'America/New_York' as const;
 
 function toDate(d?: ISODateish): Date | undefined {
   if (!d) return undefined
@@ -15,6 +16,7 @@ function fmtTime(d: Date ) {
   return new Intl.DateTimeFormat(undefined, {
     hour: 'numeric',
     minute: '2-digit',
+    timeZone: EST_TZ,
   }).format(d)
 }
 
@@ -30,8 +32,6 @@ export default async function HomePage() {
   const bannerImg = typeof hero.bannerImage === 'object' ? hero.bannerImage?.url : undefined
   const bannerLink = hero?.bannerLink
 
-  // Upcoming events (best-effort: assumes your collection is named "events"
-  // and fields look like start/end/image/slug/title OR name)
   const nowISO = new Date().toISOString()
   let events: any[] = []
   try {
@@ -39,7 +39,7 @@ export default async function HomePage() {
       collection: 'events',
       depth: 1,
       limit: 3,
-      sort: 'start',
+      sort: 'end',
       where: {
         or: [
           { start: { greater_than: nowISO } },
@@ -143,7 +143,7 @@ export default async function HomePage() {
                         <div className="home-events__media--placeholder" />
                       )}
 
-                      {/* Date badge (matches your Event component look) */}
+                      {/* Date badge */}
                       <time
                         className="home-card__badge"
                         dateTime={start.toISOString()}
