@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import styles from './Brand.module.css'; // Import the CSS module
+import styles from './Brand.module.css'; 
 
 export function splitTitle(title?: string) {
   if (!title) return { top: '', bottom1: '', bottom2: '' };

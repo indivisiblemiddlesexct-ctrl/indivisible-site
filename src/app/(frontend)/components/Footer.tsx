@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Socials from './Socials';
-import styles from './Footer.module.css'; // Import the CSS module
+import styles from './Footer.module.css'; 
 import { navLinks as links } from '@/config/navigation';
 
 type SocialsData = { facebookUrl?: string; instagramUrl?: string; email?: string };

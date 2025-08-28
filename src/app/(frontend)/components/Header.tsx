@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import Socials from './Socials';
 import Brand from './Brand';
 import PrimaryNav from './PrimaryNav';
-import styles from './Header.module.css'; // Import the CSS module
+import styles from './Header.module.css'; 
 import { navLinks } from '@/config/navigation';
 
 type Brand = { name?: string; logoUrl?: string };
@@ -26,7 +26,7 @@ export default function Header({
   // Close on route change
   useEffect(() => { setOpen(false); }, [pathname]);
 
-  // Close on outside click (not when clicking toggle or inside menu)
+  // Close on outside click
   useEffect(() => {
     function onDocClick(e: MouseEvent) {
       const target = e.target as Node;

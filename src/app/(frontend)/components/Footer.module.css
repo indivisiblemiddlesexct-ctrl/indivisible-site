@@ -23,21 +23,21 @@
   margin: 0;
   padding: 0;
 
-  display: flex;          /* inline, left-to-right */
-  flex-wrap: wrap;        /* allow wrap on small screens */
-  gap: 0;                 /* gaps handled by the separator */
+  display: flex;       
+  flex-wrap: wrap;       
+  gap: 0;                
 }
 
 .footer__list li {
-  display: inline;        /* ensure inline flow */
-  white-space: nowrap;    /* keep each item on its own segment */
+  display: inline;        
+  white-space: nowrap;    
 }
 
 .footer__list li:not(:last-child)::after {
   content: "-";
   opacity: 0.8;
   display: inline-block;
-  margin: 0 .5ch;   /* space around the hyphen */
+  margin: 0 .5ch; 
 }
 
 .footer__link {

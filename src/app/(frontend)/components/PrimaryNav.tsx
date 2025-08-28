@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import styles from './PrimaryNav.module.css'; // Import the CSS module
+import styles from './PrimaryNav.module.css'; 
 
 type LinkItem = { href: string; label: string };
 

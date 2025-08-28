@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { JSX } from "react";
-import styles from './Socials.module.css'; // Import the CSS module
+import styles from './Socials.module.css'; 
 
 export default function Socials({
   facebookUrl,

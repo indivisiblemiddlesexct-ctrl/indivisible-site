@@ -9,7 +9,7 @@
 .nav-toggle {
     --bar-w: 26px;
     --bar-h: 2px;
-    --bar-gap: 6px;                     /* must match your .nav-toggle gap */
+    --bar-gap: 6px;                    
     --bar-move: var(--bar-h);
 
     display: inline-flex;
@@ -65,8 +65,7 @@
     padding-right: 25px;
 }
 
-/* Default order = mobile:
-Brand (1) | Socials (2) | Toggle (3) | Nav (4, dropdown below) */
+/* Default order = mobile: brand, socials, toggle, menu */
 .nav-wrap .brand   { order: 1; }
 .nav-wrap .socials { order: 2; margin-left: auto !important; }
 .nav-wrap .nav-toggle { order: 3; margin-left: 12px;}

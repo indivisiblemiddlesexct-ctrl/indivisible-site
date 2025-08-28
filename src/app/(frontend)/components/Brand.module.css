@@ -24,12 +24,12 @@
     color: var(--brand-ylw);
 }
 
-.brand-line--bottom1 {         /* slightly larger for emphasis */
+.brand-line--bottom1 {         
     font-weight: 700;
     color: var(--brand-org);
 }
 
-.brand-line--bottom2 {         /* slightly larger for emphasis */
+.brand-line--bottom2 {        
     font-weight: 700;
     color: var(--brand-grn);
 }

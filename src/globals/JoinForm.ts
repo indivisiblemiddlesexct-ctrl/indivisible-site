@@ -59,7 +59,7 @@ export const JoinForm: GlobalConfig = {
       ],
     },
 
-    // 2) Extra Questions — extremely simple blocks
+    // Extra Questions
     {
       name: 'questions',
       type: 'blocks',

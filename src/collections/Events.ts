@@ -11,7 +11,7 @@ function toSlug(input: string) {
 
 function datePartFromStart(start: string | Date, tz?: string) {
   const timeZone = tz || 'America/New_York' // default
-  // en-CA yields YYYY-MM-DD
+  
   return new Intl.DateTimeFormat('en-CA', {
     timeZone,
     year: 'numeric',
@@ -51,7 +51,7 @@ export const Events: CollectionConfig = {
         const name = data.name ?? originalDoc?.name
         const start = data.start ?? originalDoc?.start
         const tz = data.timeZone ?? originalDoc?.timeZone
-        if (!name || !start) return data // field validations will catch missing requireds
+        if (!name || !start) return data 
         const datePart = datePartFromStart(start, tz)
         data.slug = `${datePart}-${toSlug(name)}`
         return data

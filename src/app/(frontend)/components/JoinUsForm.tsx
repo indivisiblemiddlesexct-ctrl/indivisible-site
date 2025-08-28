@@ -7,7 +7,7 @@ import type { JoinForm as JoinFormType } from '@/payload-types'
 import styles from './JoinUsForm.module.css' // Import the CSS module
 import { US_STATES } from '@/lib/data/states';
 
-// ---------- Types derived from your UI needs (kept same as before) ----------
+// ---------- Types  ----------
 
 type BasicsCfg = {
   enabled?: boolean
@@ -70,7 +70,7 @@ interface JoinFormGlobal {
   schemaVersion?: number
 }
 
-// ---------- Helpers (unchanged) ----------
+// ---------- Helpers  ----------
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i
 const phoneLooksOkay = (raw: string) => {
@@ -98,7 +98,7 @@ function SubmitButton() {
 // ---------- Component ----------
 
 type Props = {
-  form: JoinFormType // coming directly from payload.findGlobal({ slug: 'joinForm' })
+  form: JoinFormType 
   submitAction: (fd: FormData) => Promise<{ ok: boolean; message?: string }>
 }
 
@@ -173,7 +173,7 @@ export default function JoinUsForm({ form: rawForm, submitAction }: Props) {
     country: 'US', // Set country to "United States"
   })
 
-  // Build renderable list (unchanged)
+  // Build renderable list 
   const allFields = useMemo(() => {
     const arr: Array<{ key: string; label: string; required?: boolean; type: 'text' | 'tel' | 'email' | 'address' | AnyBlock['blockType']; block?: AnyBlock }> = []
 
