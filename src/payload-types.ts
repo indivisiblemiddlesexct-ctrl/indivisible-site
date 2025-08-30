@@ -186,10 +186,6 @@ export interface Media {
 export interface Application {
   id: string;
   status?: ('pending' | 'accepted' | 'rejected') | null;
-  /**
-   * Marked true after exporting to Sheets
-   */
-  exported?: boolean | null;
   name?: string | null;
   email?: string | null;
   phone?: string | null;
@@ -368,7 +364,6 @@ export interface MediaSelect<T extends boolean = true> {
  */
 export interface ApplicationsSelect<T extends boolean = true> {
   status?: T;
-  exported?: T;
   name?: T;
   email?: T;
   phone?: T;

@@ -1,33 +1,23 @@
 import type { CollectionConfig, CollectionAfterChangeHook } from 'payload'
 import { upsertApplicationRow } from '@/lib/exportApplicationsToSheets';
+import { factchecktools } from 'googleapis/build/src/apis/factchecktools';
 
-const exportOnAccept: CollectionAfterChangeHook = async ({ doc, previousDoc, operation, req }) => {
+const exportOnAccept: CollectionAfterChangeHook = async ({ doc, previousDoc, req }) => {
   try {
-    if (!process.env.GOOGLE_SHEETS_SPREADSHEET_ID) return doc
+    if (!process.env.GOOGLE_SHEETS_SPREADSHEET_ID) return doc;
 
-    // We append ONLY when transitioning to 'accepted'.
-    const wasAccepted = previousDoc?.status === 'accepted'
-    const isAccepted = doc.status === 'accepted'
+    const wasAccepted = previousDoc?.status === 'accepted';
+    const isAccepted = doc.status === 'accepted';
 
-    // Skip if not a transition, or already exported (optional guard)
-    if (!isAccepted || wasAccepted) return doc
-    if (doc.exported) return doc
+    // Only on transition to accepted
+    if (!isAccepted || wasAccepted) return doc;
 
-    await upsertApplicationRow(req.payload, doc)
-
-    // optional: mark exported so repeated toggles don't double-append
-    await req.payload.update({
-      collection: 'applications',
-      id: doc.id,
-      data: { exported: true },
-      overrideAccess: true,
-      depth: 0,
-    })
+    await upsertApplicationRow(req.payload, doc);
   } catch (err) {
-    req.payload.logger.warn({ err }, 'Failed to append application to Google Sheets (on accept)')
+    req.payload.logger.warn({ err }, 'Failed to upsert application to Google Sheets');
   }
-  return doc
-}
+  return doc; 
+};
 
 export const Applications: CollectionConfig = {
   slug: 'applications',
@@ -49,23 +39,15 @@ export const Applications: CollectionConfig = {
         { label: 'Rejected', value: 'rejected' },
       ],
       index: true,
-      admin: { position: 'sidebar' },
+      admin: { position: 'sidebar'},
     },
-    {
-      name: 'exported',
-      type: 'checkbox',
-      defaultValue: false,
-      admin: { position: 'sidebar', description: 'Marked true after exporting to Sheets' },
-      access: { create: ({ req }) => !!req.user, update: ({ req }) => !!req.user }, // admin-only
-    },
+    { name: 'name', type: 'text', index: true, access: {update: () => false} },
+    { name: 'email', type: 'text', index: true, access: {update: () => false} },
+    { name: 'phone', type: 'text', index: true, access: {update: () => false} },
+    { name: 'address', type: 'text', index: true, access: {update: () => false} },
 
-    { name: 'name', type: 'text', index: true },
-    { name: 'email', type: 'text', index: true },
-    { name: 'phone', type: 'text', index: true },
-    { name: 'address', type: 'text', index: true },
-
-    { name: 'formVersion', type: 'number', required: true },
-    { name: 'answers', type: 'json', required: true },
+    { name: 'formVersion', type: 'number', required: true, access: {update: () => false} },
+    { name: 'answers', type: 'json', required: true, access: {update: () => false} },
   ],
   hooks: {
     beforeChange: [
