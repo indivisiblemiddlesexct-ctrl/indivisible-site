@@ -23,5 +23,9 @@ export const Gallery: CollectionConfig = {
       required: true,
     },
   ],
+  labels: {
+    singular: 'Gallery Item',
+    plural: 'Gallery',
+  },
   timestamps: true,
 }
