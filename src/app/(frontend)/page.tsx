@@ -30,7 +30,8 @@ export default async function HomePage() {
   const heroImg = typeof hero.image === 'object' ? hero.image?.url : undefined
   const cta = hero?.cta
   const bannerImg = typeof hero.bannerImage === 'object' ? hero.bannerImage?.url : undefined
-  const bannerLink = hero?.bannerLink
+  const bannerLinkPrimary = hero?.bannerLinkPrimary
+  const bannerLinkSecondary = hero?.bannerLinkSecondary
 
   const nowISO = new Date().toISOString()
   let events: any[] = []
@@ -81,7 +82,7 @@ export default async function HomePage() {
           <div className="banner__image">
             <Image
               src={bannerImg}
-              alt={bannerLink?.label ?? 'Banner image'}
+              alt={'Banner image'}
               width={600}
               height={400}
             />
@@ -93,12 +94,23 @@ export default async function HomePage() {
               <RichText data={hero.bannerContent} />
             </div>
           )}
-          {bannerLink?.label && bannerLink?.href && (
-            <a className="btn btn--primary" href={bannerLink.href}>
-              {bannerLink.label}
+        
+        {/* Buttons */}
+        <div className="banner__actions">
+          {bannerLinkPrimary?.label && bannerLinkPrimary?.href && (
+            <a className="btn btn--primary" href={bannerLinkPrimary.href}>
+              {bannerLinkPrimary.label}
+            </a>
+          )}
+
+          {bannerLinkSecondary?.label && bannerLinkSecondary?.href && (
+            <a className="btn btn--secondary" href={bannerLinkSecondary.href}>
+              {bannerLinkSecondary.label}
             </a>
           )}
         </div>
+      </div>
+
       </section>
 
       {/* HOME EVENTS STRIP */}

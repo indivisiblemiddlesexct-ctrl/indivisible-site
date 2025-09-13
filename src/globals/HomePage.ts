@@ -29,8 +29,17 @@ export const HomePage: GlobalConfig = {
         { name: 'bannerContent', type: 'richText', label: 'Banner Content' },
         { name: 'bannerImage', type: 'upload', relationTo: 'media' },
         {
-          name: 'bannerLink',
-          label: 'Banner Link',
+          name: 'bannerLinkPrimary',
+          label: 'Primary Banner Link',
+          type: 'group',
+          fields: [
+            { name: 'label', type: 'text' },
+            { name: 'href', type: 'text', admin: { description: 'e.g. /join or https://…' } },
+          ],
+        },
+        {
+          name: 'bannerLinkSecondary',
+          label: 'Secondary Banner Link',
           type: 'group',
           fields: [
             { name: 'label', type: 'text' },

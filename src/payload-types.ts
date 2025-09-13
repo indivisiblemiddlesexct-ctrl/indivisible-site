@@ -481,7 +481,14 @@ export interface HomePage {
       [k: string]: unknown;
     } | null;
     bannerImage?: (string | null) | Media;
-    bannerLink?: {
+    bannerLinkPrimary?: {
+      label?: string | null;
+      /**
+       * e.g. /join or https://…
+       */
+      href?: string | null;
+    };
+    bannerLinkSecondary?: {
       label?: string | null;
       /**
        * e.g. /join or https://…
@@ -724,7 +731,13 @@ export interface HomePageSelect<T extends boolean = true> {
             };
         bannerContent?: T;
         bannerImage?: T;
-        bannerLink?:
+        bannerLinkPrimary?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+        bannerLinkSecondary?:
           | T
           | {
               label?: T;

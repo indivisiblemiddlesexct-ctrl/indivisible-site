@@ -209,6 +209,11 @@ svg {
   color: #111;
 }
 
+.banner__actions {
+  display: flex;
+  gap: 12px;
+}
+
 /* Responsive collapse */
 @media (max-width: 840px) {
   .banner {
