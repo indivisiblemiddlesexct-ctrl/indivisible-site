@@ -10,15 +10,8 @@
 
 
 .event:hover {
-    @media (max-width: 800px) {
-        .event__image-wrapper {
-            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
-        }
-
-    }
     .event__image-wrapper {
-        width: 100% !important;
-        padding-bottom: 66.666% !important;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
     }
 }
 
