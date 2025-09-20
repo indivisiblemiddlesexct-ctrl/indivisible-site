@@ -11,13 +11,34 @@ function toSlug(input: string) {
 
 function datePartFromStart(start: string | Date, tz?: string) {
   const timeZone = tz || 'America/New_York' // default
-  
   return new Intl.DateTimeFormat('en-CA', {
     timeZone,
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
   }).format(new Date(start))
+}
+
+// Ensures the slug is unique by appending -2, -3, ...
+async function ensureUniqueSlug(base: string, req: any, currentId?: string) {
+  let i = 0
+  // try base first, then base-2, base-3, ...
+  while (true) {
+    const candidate = i === 0 ? base : `${base}-${i + 1}`
+    const res = await req.payload.find({
+      collection: 'events',
+      where: {
+        and: [
+          { slug: { equals: candidate } },
+          ...(currentId ? [{ id: { not_equals: currentId } }] : []),
+        ],
+      },
+      limit: 1,
+      depth: 0,
+    })
+    if (res.docs.length === 0) return candidate
+    i += 1
+  }
 }
 
 export const Events: CollectionConfig = {
@@ -30,7 +51,7 @@ export const Events: CollectionConfig = {
     delete: ({ req: { user } }) => !!user,
   },
   hooks: {
-    // Compute slug from start date + title for nice UX while editing
+    // UX: compute a "preview" slug while editing
     beforeValidate: [
       async ({ data, originalDoc }) => {
         if (!data) return data
@@ -44,16 +65,19 @@ export const Events: CollectionConfig = {
         return data
       },
     ],
-    // Enforce the rule again on write (prevents API attempts to set slug)
+    // Write-time: enforce uniqueness so Duplicate works
     beforeChange: [
-      async ({ data, originalDoc }) => {
+      async ({ data, originalDoc, req, operation }) => {
         if (!data) return data
         const name = data.name ?? originalDoc?.name
         const start = data.start ?? originalDoc?.start
         const tz = data.timeZone ?? originalDoc?.timeZone
-        if (!name || !start) return data 
-        const datePart = datePartFromStart(start, tz)
-        data.slug = `${datePart}-${toSlug(name)}`
+        if (!name || !start) return data
+
+        const base = `${datePartFromStart(start, tz)}-${toSlug(name)}`
+        // On both create & update, ensure unique (ignore self on update)
+        data.slug = await ensureUniqueSlug(base, req, originalDoc?.id)
+
         return data
       },
     ],
@@ -61,7 +85,7 @@ export const Events: CollectionConfig = {
   fields: [
     { name: 'name', type: 'text', required: true },
 
-    // Slug: always derived from start date + title; not editable
+    // Slug: always derived; not editable
     {
       name: 'slug',
       type: 'text',
@@ -75,7 +99,7 @@ export const Events: CollectionConfig = {
     },
 
     { name: 'description', type: 'textarea' },
-    { name: 'body', type: 'richText', label: 'Details (Rich Text)', required: false },
+    { name: 'body', type: 'richText', label: 'Details (Rich Text)' },
 
     {
       name: 'start',
@@ -103,6 +127,9 @@ export const Events: CollectionConfig = {
 
     { name: 'location', type: 'text' },
     { name: 'image', type: 'upload', relationTo: 'media' },
+
+    // Optional: if you want per-event tz instead of default
+    // { name: 'timeZone', type: 'text', defaultValue: 'America/New_York', admin: { position: 'sidebar' } },
   ],
   timestamps: true,
   disableDuplicate: false,
