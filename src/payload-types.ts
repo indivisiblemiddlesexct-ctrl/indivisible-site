@@ -97,6 +97,7 @@ export interface Config {
     'join-page': JoinPage;
     joinForm: JoinForm;
     'resources-page': ResourcesPage;
+    'updates-page': UpdatesPage;
     'events-page': EventsPage;
   };
   globalsSelect: {
@@ -106,6 +107,7 @@ export interface Config {
     'join-page': JoinPageSelect<false> | JoinPageSelect<true>;
     joinForm: JoinFormSelect<false> | JoinFormSelect<true>;
     'resources-page': ResourcesPageSelect<false> | ResourcesPageSelect<true>;
+    'updates-page': UpdatesPageSelect<false> | UpdatesPageSelect<true>;
     'events-page': EventsPageSelect<false> | EventsPageSelect<true>;
   };
   locale: null;
@@ -673,6 +675,30 @@ export interface ResourcesPage {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "updates-page".
+ */
+export interface UpdatesPage {
+  id: string;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: string;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "events-page".
  */
 export interface EventsPage {
@@ -875,6 +901,16 @@ export interface JoinFormSelect<T extends boolean = true> {
  * via the `definition` "resources-page_select".
  */
 export interface ResourcesPageSelect<T extends boolean = true> {
+  body?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "updates-page_select".
+ */
+export interface UpdatesPageSelect<T extends boolean = true> {
   body?: T;
   updatedAt?: T;
   createdAt?: T;

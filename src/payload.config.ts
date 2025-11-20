@@ -21,6 +21,7 @@ import { JoinPage } from './globals/JoinPage'
 import { JoinForm } from './globals/JoinForm'
 import { EventsPage } from './globals/EventsPage'
 import { ResourcesPage } from './globals/ResourcesPage'
+import { UpdatesPage } from './globals/UpdatesPage'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -46,7 +47,7 @@ export default buildConfig({
     },
   }),
   collections: [Users, Media, Applications, Events, Gallery],
-  globals: [SiteSettings, HomePage, AboutPage, JoinPage, JoinForm, ResourcesPage, EventsPage],
+  globals: [SiteSettings, HomePage, AboutPage, JoinPage, JoinForm, ResourcesPage, UpdatesPage, EventsPage],
   editor: lexicalEditor({
     features: ({ defaultFeatures}) => [
         ...defaultFeatures,

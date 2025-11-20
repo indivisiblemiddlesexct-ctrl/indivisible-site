@@ -30,7 +30,7 @@
     border-bottom: 1px solid #fffefe;
 }
 
-@media (min-width: 960px) {
+@media (min-width: 1150px) {
     .nav {
         position: static;
         z-index: auto;

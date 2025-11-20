@@ -72,7 +72,7 @@
 .nav-wrap .primaryNav     { order: 4; }
 
 /* Desktop */
-@media (min-width: 960px) {
+@media (min-width: 1150px) {
     .nav-wrap {padding-right: 30px;}
     .nav-wrap .brand   { order: 1; }
     .nav-wrap .primaryNav     { order: 2; margin-left: auto !important; }
